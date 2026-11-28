@@ -51,8 +51,9 @@ export function BagDrawer() {
               {items.map((item) => {
                 const piece = AUTUMN_COLLECTION.find((entry) => entry.id === item.pieceId);
                 if (!piece) return null;
+                const itemColor = item.color ?? piece.colors[0]?.name ?? "Signature";
                 return (
-                  <li key={`${item.pieceId}-${item.size}`} className="flex gap-4 py-4">
+                  <li key={`${item.pieceId}-${item.size}-${itemColor}`} className="flex gap-4 py-4">
                     <img
                       src={piece.image}
                       alt={piece.name}
@@ -66,12 +67,12 @@ export function BagDrawer() {
                         <div>
                           <p className="font-serif text-lg text-foreground">{piece.name}</p>
                           <p className="text-xs tracking-[0.14em] uppercase text-muted-foreground">
-                            Size {item.size}
+                            {itemColor} · Size {item.size}
                           </p>
                         </div>
                         <button
                           type="button"
-                          onClick={() => removeItem(item.pieceId, item.size)}
+                          onClick={() => removeItem(item.pieceId, item.size, itemColor)}
                           aria-label={`Remove ${piece.name} size ${item.size}`}
                           className="cursor-pointer p-1 text-muted-foreground transition-colors hover:text-foreground"
                         >
@@ -83,7 +84,7 @@ export function BagDrawer() {
                         <div className="inline-flex items-center border border-border">
                           <button
                             type="button"
-                            onClick={() => updateQuantity(item.pieceId, item.size, -1)}
+                            onClick={() => updateQuantity(item.pieceId, item.size, itemColor, -1)}
                             aria-label={`Decrease quantity for ${piece.name}`}
                             className="cursor-pointer px-2.5 py-1 text-foreground hover:bg-accent"
                           >
@@ -92,7 +93,7 @@ export function BagDrawer() {
                           <span className="min-w-7 text-center text-xs">{item.quantity}</span>
                           <button
                             type="button"
-                            onClick={() => updateQuantity(item.pieceId, item.size, 1)}
+                            onClick={() => updateQuantity(item.pieceId, item.size, itemColor, 1)}
                             aria-label={`Increase quantity for ${piece.name}`}
                             className="cursor-pointer px-2.5 py-1 text-foreground hover:bg-accent"
                           >

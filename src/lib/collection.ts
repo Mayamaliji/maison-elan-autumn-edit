@@ -6,6 +6,11 @@ import lookKnit from "@/assets/look-knit.jpg";
 export type GarmentCategory = "Outerwear" | "Evening" | "Tailoring" | "Knitwear";
 export type GarmentSize = "XS" | "S" | "M" | "L";
 
+export interface GarmentColor {
+  name: string;
+  swatchVar: string;
+}
+
 export interface AutumnPiece {
   id: string;
   lookNumber: string;
@@ -17,6 +22,7 @@ export interface AutumnPiece {
   silhouette: string;
   note: string;
   sizes: readonly GarmentSize[];
+  colors: readonly GarmentColor[];
   image: string;
   width: number;
   height: number;
@@ -25,6 +31,7 @@ export interface AutumnPiece {
 export interface BagItem {
   pieceId: string;
   size: GarmentSize;
+  color?: string;
   quantity: number;
 }
 
@@ -48,6 +55,10 @@ export const AUTUMN_COLLECTION: readonly AutumnPiece[] = [
     silhouette: "Long double-breasted architectural overcoat with peaked lapel",
     note: "Hand-finished blind seams cut to skim the ankle in crisp autumn wind.",
     sizes: ["XS", "S", "M", "L"],
+    colors: [
+      { name: "Camel", swatchVar: "--swatch-camel" },
+      { name: "Noir", swatchVar: "--swatch-noir" },
+    ],
     image: lookCoat,
     width: 896,
     height: 1152,
@@ -63,6 +74,10 @@ export const AUTUMN_COLLECTION: readonly AutumnPiece[] = [
     silhouette: "Draped cowl bodice with sculpted waist and fluid midi skirt",
     note: "Dyed in small vats to capture the depth of late-harvest wine under evening light.",
     sizes: ["XS", "S", "M", "L"],
+    colors: [
+      { name: "Bordeaux", swatchVar: "--swatch-bordeaux" },
+      { name: "Noir", swatchVar: "--swatch-noir" },
+    ],
     image: lookDress,
     width: 896,
     height: 1152,
@@ -78,6 +93,10 @@ export const AUTUMN_COLLECTION: readonly AutumnPiece[] = [
     silhouette: "Belted single-breasted jacket paired with pleated wide-leg trouser",
     note: "Structured shoulder line softened by a fluid floor-grazing trouser drape.",
     sizes: ["XS", "S", "M", "L"],
+    colors: [
+      { name: "Charcoal", swatchVar: "--swatch-charcoal" },
+      { name: "Espresso", swatchVar: "--swatch-espresso" },
+    ],
     image: lookBlazer,
     width: 896,
     height: 1152,
@@ -93,6 +112,10 @@ export const AUTUMN_COLLECTION: readonly AutumnPiece[] = [
     silhouette: "Chunky funnel-neck sweater balanced by a knife-pleated espresso skirt",
     note: "Contrasts cloud-soft knitwear against architectural pleated leather.",
     sizes: ["XS", "S", "M", "L"],
+    colors: [
+      { name: "Écru", swatchVar: "--swatch-ecru" },
+      { name: "Taupe", swatchVar: "--swatch-taupe" },
+    ],
     image: lookKnit,
     width: 896,
     height: 1152,

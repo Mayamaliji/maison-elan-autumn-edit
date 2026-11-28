@@ -37,7 +37,7 @@ export function buildWhatsappBagOrderUrl(
     if (!piece) continue;
     const lineTotal = formatEur(piece.salePrice * item.quantity);
     lines.push(
-      `• ${piece.name} (Look ${piece.lookNumber}) — Color: ${item.color}, Size: ${item.size}, Qty: ${item.quantity} — ${lineTotal}`,
+      `• ${piece.name} (Look ${piece.lookNumber}) — Color: ${item.color ?? piece.colors[0]?.name ?? "Signature"}, Size: ${item.size}, Qty: ${item.quantity} — ${lineTotal}`,
     );
   }
 
