@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+- Keep Autumn Collection catalog data and pricing helpers in `src/lib/collection.ts` so the lookbook, sales, and bag share one source of truth.
+- Hydrate browser-only shopping bag state from `localStorage` inside `useEffect` in `src/lib/bag.tsx` so SSR markup matches client hydration.
