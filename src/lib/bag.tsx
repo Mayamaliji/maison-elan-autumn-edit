@@ -7,9 +7,9 @@ interface BagContextValue {
   items: BagItem[];
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
-  addItem: (pieceId: string, size: GarmentSize) => void;
-  updateQuantity: (pieceId: string, size: GarmentSize, delta: number) => void;
-  removeItem: (pieceId: string, size: GarmentSize) => void;
+  addItem: (pieceId: string, size: GarmentSize, color?: string, quantity?: number) => void;
+  updateQuantity: (pieceId: string, size: GarmentSize, color: string, delta: number) => void;
+  removeItem: (pieceId: string, size: GarmentSize, color: string) => void;
   clearBag: () => void;
   totals: ReturnType<typeof computeBagTotals>;
 }
@@ -21,22 +21,36 @@ function parseStoredBag(raw: string | null): BagItem[] {
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    const validSizes = new Set<string>(["XS", "S", "M", "L"]);
-    const validIds = new Set(AUTUMN_COLLECTION.map((p) => p.id));
-    return parsed.filter((entry): entry is BagItem => {
-      if (!entry || typeof entry !== "object") return false;
+    const byId = new Map(AUTUMN_COLLECTION.map((p) => [p.id, p]));
+    const restored: BagItem[] = [];
+
+    for (const entry of parsed) {
+      if (!entry || typeof entry !== "object") continue;
       const rec = entry as Record<string, unknown>;
-      return (
-        typeof rec["pieceId"] === "string" &&
-        validIds.has(rec["pieceId"]) &&
-        typeof rec["size"] === "string" &&
-        validSizes.has(rec["size"]) &&
-        typeof rec["quantity"] === "number" &&
-        Number.isInteger(rec["quantity"]) &&
-        rec["quantity"] > 0 &&
-        rec["quantity"] <= 20
-      );
-    });
+      const pieceId = rec["pieceId"];
+      const size = rec["size"];
+      const quantity = rec["quantity"];
+      if (typeof pieceId !== "string") continue;
+      const piece = byId.get(pieceId);
+      if (!piece) continue;
+      if (typeof size !== "string" || !piece.sizes.includes(size as GarmentSize)) continue;
+      if (typeof quantity !== "number" || !Number.isInteger(quantity) || quantity <= 0) continue;
+
+      const rawColor = rec["color"];
+      const validColor =
+        typeof rawColor === "string" && piece.colors.some((c) => c.name === rawColor)
+          ? rawColor
+          : (piece.colors[0]?.name ?? "Signature");
+
+      restored.push({
+        pieceId,
+        size: size as GarmentSize,
+        color: validColor,
+        quantity: Math.min(20, quantity),
+      });
+    }
+
+    return restored;
   } catch {
     return [];
   }
@@ -58,25 +72,30 @@ export function BagProvider({ children }: { children: ReactNode }) {
   }, [items, hydrated]);
 
   const value = useMemo<BagContextValue>(() => {
-    const addItem = (pieceId: string, size: GarmentSize) => {
+    const addItem = (pieceId: string, size: GarmentSize, color?: string, quantity = 1) => {
+      const piece = AUTUMN_COLLECTION.find((entry) => entry.id === pieceId);
+      const resolvedColor = color ?? piece?.colors[0]?.name ?? "Signature";
+      const safeQty = Math.max(1, Math.min(20, Math.floor(quantity)));
       setItems((prev) => {
-        const existing = prev.find((i) => i.pieceId === pieceId && i.size === size);
+        const existing = prev.find(
+          (i) => i.pieceId === pieceId && i.size === size && i.color === resolvedColor,
+        );
         if (existing) {
           return prev.map((i) =>
-            i.pieceId === pieceId && i.size === size
-              ? { ...i, quantity: Math.min(20, i.quantity + 1) }
+            i.pieceId === pieceId && i.size === size && i.color === resolvedColor
+              ? { ...i, quantity: Math.min(20, i.quantity + safeQty) }
               : i,
           );
         }
-        return [...prev, { pieceId, size, quantity: 1 }];
+        return [...prev, { pieceId, size, color: resolvedColor, quantity: safeQty }];
       });
     };
 
-    const updateQuantity = (pieceId: string, size: GarmentSize, delta: number) => {
+    const updateQuantity = (pieceId: string, size: GarmentSize, color: string, delta: number) => {
       setItems((prev) =>
         prev
           .map((i) =>
-            i.pieceId === pieceId && i.size === size
+            i.pieceId === pieceId && i.size === size && i.color === color
               ? { ...i, quantity: Math.min(20, i.quantity + delta) }
               : i,
           )
@@ -84,8 +103,10 @@ export function BagProvider({ children }: { children: ReactNode }) {
       );
     };
 
-    const removeItem = (pieceId: string, size: GarmentSize) => {
-      setItems((prev) => prev.filter((i) => !(i.pieceId === pieceId && i.size === size)));
+    const removeItem = (pieceId: string, size: GarmentSize, color: string) => {
+      setItems((prev) =>
+        prev.filter((i) => !(i.pieceId === pieceId && i.size === size && i.color === color)),
+      );
     };
 
     const clearBag = () => setItems([]);
