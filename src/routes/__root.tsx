@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { BagProvider } from "@/lib/bag";
+import { WishlistProvider } from "@/lib/wishlist";
 import { SiteFooter, SiteHeader } from "@/components/site-shell";
 import { BagDrawer } from "@/components/bag-drawer";
 import { Toaster } from "@/components/ui/sonner";
@@ -138,7 +139,8 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <BagProvider>
+      <WishlistProvider>
+  <BagProvider>
         <div className="flex min-h-screen flex-col bg-background text-foreground">
           <SiteHeader />
           <main className="flex-1">
@@ -148,7 +150,8 @@ function RootComponent() {
         </div>
         <BagDrawer />
         <Toaster position="bottom-left" />
-      </BagProvider>
+        </BagProvider>
+</WishlistProvider>
     </QueryClientProvider>
   );
 }
